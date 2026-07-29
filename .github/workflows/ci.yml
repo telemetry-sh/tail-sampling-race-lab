@@ -1,0 +1,29 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install XSLT runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xsltproc
+      - name: Show XSLT runtime
+        run: xsltproc --version
+      - run: npm ci
+      - run: npm run check
+      - name: Verify container image
+        run: docker build -t tail-sampling-race-lab:ci .

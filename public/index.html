@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="An interactive XSLT lab for late spans, tail-sampling decisions, and cross-signal evidence gaps."
+    />
+    <title>Tail Sampling Race Lab · telemetry.sh</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="https://telemetry.sh" aria-label="telemetry.sh">
+        telemetry<span>.sh</span>
+      </a>
+      <div class="topbar-rule" aria-hidden="true"></div>
+      <p>trace evidence lab <span>№ 01</span></p>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">TAIL SAMPLING / DECISION TIMING</p>
+          <h1>The failure happened.<br />The trace didn't.</h1>
+          <p class="lede">
+            Metrics count the error. Logs name it. But the error span reaches
+            the Collector after its decision window closes—too late to save
+            the trace.
+          </p>
+        </div>
+        <aside class="hero-number" aria-live="polite">
+          <span id="missing-percent">99.0%</span>
+          <strong>of error traces are missing</strong>
+          <p>
+            <span id="missing-count">1,485</span> broken correlations per minute
+          </p>
+        </aside>
+      </section>
+
+      <section class="race-panel" aria-labelledby="race-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">THE DECISION RACE</p>
+            <h2 id="race-title">One trace, three clocks</h2>
+          </div>
+          <div class="race-status is-late" id="race-status">error arrives late</div>
+        </div>
+
+        <div class="timeline-wrap">
+          <div class="timeline-labels">
+            <span>first span</span>
+            <span id="timeline-end">10.0s</span>
+          </div>
+          <div class="timeline" id="timeline">
+            <div class="decision-window" id="decision-window"></div>
+            <div class="late-gap" id="late-gap"></div>
+            <div class="event root-event">
+              <i></i>
+              <b>ROOT</b>
+              <span>0ms</span>
+            </div>
+            <div class="event decision-event" id="decision-event">
+              <i></i>
+              <b>DROP DECISION</b>
+              <span id="decision-time">5.0s</span>
+            </div>
+            <div class="event error-event" id="error-event">
+              <i></i>
+              <b>ERROR SPAN</b>
+              <span id="arrival-time">9.0s</span>
+            </div>
+          </div>
+          <div class="timeline-legend">
+            <span><i class="window-key"></i> spans considered</span>
+            <span><i class="late-key"></i> evidence arrives after decision</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="evidence-section" aria-labelledby="evidence-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">CROSS-SIGNAL EVIDENCE</p>
+            <h2 id="evidence-title">The same incident tells three stories</h2>
+          </div>
+          <p class="section-note">
+            telemetry.sh makes the missing relationship queryable.
+          </p>
+        </div>
+
+        <div class="evidence-grid">
+          <article class="evidence-card metric-card">
+            <div class="card-top">
+              <span>01 / METRICS</span>
+              <i>complete</i>
+            </div>
+            <strong id="metric-errors">1,500</strong>
+            <h3>errors observed</h3>
+            <code>lab.tail_sampling.error_signals</code>
+          </article>
+          <article class="evidence-card log-card">
+            <div class="card-top">
+              <span>02 / LOGS</span>
+              <i>orphaned</i>
+            </div>
+            <strong id="log-errors">1,500</strong>
+            <h3>logs carry trace IDs</h3>
+            <code>lab.trace_exported = false</code>
+          </article>
+          <article class="evidence-card trace-card">
+            <div class="card-top">
+              <span>03 / TRACES</span>
+              <i>incomplete</i>
+            </div>
+            <strong id="trace-errors">15</strong>
+            <h3>error traces retained</h3>
+            <code>tailsampling.policy = baseline</code>
+          </article>
+        </div>
+      </section>
+
+      <section class="workbench" aria-labelledby="workbench-title">
+        <div class="controls-panel">
+          <div class="section-heading compact">
+            <div>
+              <p class="eyebrow">LIVE XSLT MODEL</p>
+              <h2 id="workbench-title">Move the clocks</h2>
+            </div>
+            <button id="reset-button" type="button">reset</button>
+          </div>
+
+          <div class="controls">
+            <label>
+              <span>Decision wait <output id="decisionWaitMs-output">5.0s</output></span>
+              <input
+                id="decisionWaitMs"
+                name="decisionWaitMs"
+                type="range"
+                min="500"
+                max="30000"
+                step="500"
+                value="5000"
+              />
+            </label>
+            <label>
+              <span>Error span arrival <output id="errorSpanArrivalMs-output">9.0s</output></span>
+              <input
+                id="errorSpanArrivalMs"
+                name="errorSpanArrivalMs"
+                type="range"
+                min="500"
+                max="45000"
+                step="500"
+                value="9000"
+              />
+            </label>
+            <label>
+              <span>Traces / minute <output id="tracesPerMinute-output">60,000</output></span>
+              <input
+                id="tracesPerMinute"
+                name="tracesPerMinute"
+                type="range"
+                min="600"
+                max="300000"
+                step="600"
+                value="60000"
+              />
+            </label>
+            <label>
+              <span>Error rate <output id="errorRateBasisPoints-output">2.50%</output></span>
+              <input
+                id="errorRateBasisPoints"
+                name="errorRateBasisPoints"
+                type="range"
+                min="1"
+                max="5000"
+                step="1"
+                value="250"
+              />
+            </label>
+            <label>
+              <span>Baseline sample <output id="baselineSampleBasisPoints-output">1.00%</output></span>
+              <input
+                id="baselineSampleBasisPoints"
+                name="baselineSampleBasisPoints"
+                type="range"
+                min="0"
+                max="10000"
+                step="25"
+                value="100"
+              />
+            </label>
+            <label>
+              <span>Average trace size <output id="traceSizeBytes-output">16 KiB</output></span>
+              <input
+                id="traceSizeBytes"
+                name="traceSizeBytes"
+                type="range"
+                min="1024"
+                max="262144"
+                step="1024"
+                value="16384"
+              />
+            </label>
+          </div>
+        </div>
+
+        <div class="tradeoff-panel">
+          <div class="section-heading compact">
+            <div>
+              <p class="eyebrow">PRESERVATION COST</p>
+              <h2>Evidence has a buffer price</h2>
+            </div>
+          </div>
+          <div class="strategy current-strategy">
+            <div>
+              <span>current window</span>
+              <strong id="current-coverage">1.0% coverage</strong>
+            </div>
+            <p><b id="current-memory">78.1 MiB</b> live trace buffer</p>
+          </div>
+          <div class="strategy safe-strategy">
+            <div>
+              <span>late-span-aware</span>
+              <strong>100% coverage</strong>
+            </div>
+            <p><b id="safe-memory">156.3 MiB</b> live trace buffer</p>
+          </div>
+          <div class="delta-note">
+            <span>additional memory</span>
+            <strong id="memory-delta">+78.1 MiB</strong>
+            <p id="safe-window-copy">Wait 10.0s to include the late error span.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="query-section" aria-labelledby="query-title">
+        <div>
+          <p class="eyebrow">WHAT TO QUERY</p>
+          <h2 id="query-title">Prove the gap, then size the fix.</h2>
+        </div>
+        <div class="query-list">
+          <code>lab.tail_sampling.correlation_gap</code>
+          <code>otelcol_processor_tail_sampling_sampling_late_span_age</code>
+          <code>otelcol_processor_tail_sampling_sampling_traces_on_memory</code>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Executable model: <code>model/simulate.xsl</code> · OTLP:
+        <a href="/api/telemetry">/api/telemetry</a>
+      </p>
+      <a href="https://telemetry.sh">See the whole incident with telemetry.sh →</a>
+    </footer>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

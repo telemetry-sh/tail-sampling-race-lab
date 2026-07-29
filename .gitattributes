@@ -1,0 +1,5 @@
+src/** linguist-vendored
+public/** linguist-vendored
+tests/** linguist-vendored
+model/scenario.xml linguist-vendored
+collector/** linguist-vendored

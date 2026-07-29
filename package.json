@@ -1,0 +1,26 @@
+{
+  "name": "tail-sampling-race-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive XSLT lab showing how late error spans race tail-sampling decisions and erase trace evidence.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.mjs serve",
+    "simulate": "node src/server.mjs simulate",
+    "telemetry": "node src/server.mjs telemetry",
+    "check:model": "xsltproc --nonet model/simulate.xsl model/scenario.xml > /dev/null",
+    "test": "node --test",
+    "check": "npm run check:model && npm test"
+  },
+  "keywords": [
+    "observability",
+    "opentelemetry",
+    "tail-sampling",
+    "xslt",
+    "telemetry"
+  ],
+  "license": "MIT"
+}
